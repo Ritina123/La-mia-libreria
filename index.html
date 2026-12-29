@@ -1021,11 +1021,13 @@
         }
 
         async function handleScannedIsbn(isbn) {
+            const cleanIsbn = String(isbn || '').replace(/[^0-9X]/gi, '').trim();
+
             // Controlla se è già presente nella libreria
-            const existing = books.find(b => b.isbn && b.isbn.replace(/-/g, '') === isbn);
+            const existing = books.find(b => b.isbn && b.isbn.replace(/-/g, '') === cleanIsbn);
             if (existing) {
-                searchInput.value = isbn;
-                searchQuery = isbn;
+                searchInput.value = cleanIsbn;
+                searchQuery = cleanIsbn;
                 clearSearchBtn.classList.remove('hidden');
                 render();
                 showToast(`"${existing.title}" è già nella tua libreria!`, 'alert-circle');
@@ -1036,14 +1038,16 @@
             let title = '';
             let author = '';
             try {
-                const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);
+                const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${cleanIsbn}&format=json&jscmd=data`);
                 if (res.ok) {
                     const data = await res.json();
-                    const bookData = data[`ISBN:${isbn}`];
+                    const bookData = data[`ISBN:${cleanIsbn}`];
                     if (bookData) {
                         title = bookData.title || '';
                         if (bookData.authors && bookData.authors.length > 0) {
                             author = bookData.authors.map(a => a.name).join(', ');
+                        } else if (bookData.by_statement) {
+                            author = bookData.by_statement.replace(/\.$/, '').trim();
                         }
                     }
                 }
@@ -1051,19 +1055,24 @@
                 console.warn('Impossibile recuperare dati da Open Library:', e);
             }
 
-            // Fallback: se Open Library non ha trovato titolo o autore, prova con Google Books API (ottimo per libri italiani)
-            if (!title || !author) {
+            // Fallback: Google Books API con prefisso isbn: e poi senza prefisso
+            const googleQueries = [`isbn:${cleanIsbn}`, cleanIsbn];
+            for (const q of googleQueries) {
+                if (title && author) break;
                 try {
-                    const gRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}`);
+                    const gRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}`);
                     if (gRes.ok) {
                         const gData = await gRes.json();
                         if (gData.items && gData.items.length > 0) {
-                            const info = gData.items[0].volumeInfo || {};
-                            if (!title && info.title) {
-                                title = info.title;
-                            }
-                            if (!author && Array.isArray(info.authors) && info.authors.length > 0) {
-                                author = info.authors.join(', ');
+                            for (const item of gData.items) {
+                                const info = item.volumeInfo || {};
+                                if (!title && info.title) {
+                                    title = info.title;
+                                }
+                                if (!author && Array.isArray(info.authors) && info.authors.length > 0) {
+                                    author = info.authors.join(', ');
+                                }
+                                if (title && author) break;
                             }
                         }
                     }
@@ -1075,14 +1084,14 @@
             // Apri la modale di aggiunta precompilata
             document.getElementById('bookTitle').value = title;
             document.getElementById('bookAuthor').value = author;
-            document.getElementById('bookIsbn').value = isbn;
+            document.getElementById('bookIsbn').value = cleanIsbn;
             document.getElementById('bookStatus').value = 'Da leggere';
             openModal(addModal);
 
             if (title) {
                 showToast(`Trovato: "${title}"`);
             } else {
-                showToast(`ISBN ${isbn} letto. Completa titolo e autore.`, 'alert-circle');
+                showToast(`ISBN ${cleanIsbn} letto. Completa titolo e autore.`, 'alert-circle');
             }
         }
 
