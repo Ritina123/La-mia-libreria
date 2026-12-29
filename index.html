@@ -1051,6 +1051,27 @@
                 console.warn('Impossibile recuperare dati da Open Library:', e);
             }
 
+            // Fallback: se Open Library non ha trovato titolo o autore, prova con Google Books API (ottimo per libri italiani)
+            if (!title || !author) {
+                try {
+                    const gRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}`);
+                    if (gRes.ok) {
+                        const gData = await gRes.json();
+                        if (gData.items && gData.items.length > 0) {
+                            const info = gData.items[0].volumeInfo || {};
+                            if (!title && info.title) {
+                                title = info.title;
+                            }
+                            if (!author && Array.isArray(info.authors) && info.authors.length > 0) {
+                                author = info.authors.join(', ');
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Impossibile recuperare dati da Google Books:', e);
+                }
+            }
+
             // Apri la modale di aggiunta precompilata
             document.getElementById('bookTitle').value = title;
             document.getElementById('bookAuthor').value = author;
