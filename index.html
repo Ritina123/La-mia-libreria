@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Mia Libreria - Biblioteca Digitale Personale</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel, EB Garamond (vintage serif) e Inter (sans-serif leggibile) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['EB Garamond', 'serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        forest: {
+                            deep: '#1B2A21',
+                            DEFAULT: '#24362B',
+                            light: '#324B3C',
+                        },
+                        parchment: {
+                            light: '#F7F0E2',
+                            DEFAULT: '#F2E8D5',
+                            dark: '#E8DBC3',
+                            border: '#D5C3A1',
+                        },
+                        moss: {
+                            light: '#DCE5DD',
+                            DEFAULT: '#4A6B53',
+                            dark: '#35503C',
+                        },
+                        mahogany: {
+                            light: '#EFE2DD',
+                            DEFAULT: '#6E473B',
+                            dark: '#523329',
+                        },
+                        brass: {
+                            light: '#E6CFA0',
+                            DEFAULT: '#C29B59',
+                            dark: '#9C7A3C',
+                        },
+                        ink: '#241F1A',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Texture pergamena antica discreta */
+        body {
+            background-color: #F2E8D5;
+            background-image: 
+                radial-gradient(rgba(110, 71, 59, 0.04) 1px, transparent 0),
+                radial-gradient(rgba(27, 42, 33, 0.03) 1px, transparent 0),
+                linear-gradient(180deg, rgba(232, 219, 195, 0.35) 0%, rgba(242, 232, 213, 0) 25%);
+            background-size: 28px 28px, 42px 42px, 100% 100%;
+            background-position: 0 0, 14px 14px, 0 0;
+        }
+
+        /* Cornice doppia vintage ottone */
+        .vintage-frame {
+            border: 1px solid #C29B59;
+            box-shadow: inset 0 0 0 3px #F7F0E2, inset 0 0 0 4px rgba(194, 155, 89, 0.45);
+        }
+
+        /* Texture sottile legno/tessuto per le copertine rilegate */
+        .leather-cover {
+            background-image: linear-gradient(135deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+                              linear-gradient(225deg, rgba(0,0,0,0.08) 25%, transparent 25%);
+            background-size: 4px 4px;
+        }
+
+        /* Animazione laser dorato per lo scanner codice a barre */
+        @keyframes scanLine {
+            0% { top: 10%; opacity: 0.8; }
+            50% { top: 88%; opacity: 1; }
+            100% { top: 10%; opacity: 0.8; }
+        }
+        .scanner-laser {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            height: 2px;
+            background: #C29B59;
+            box-shadow: 0 0 10px 2px rgba(194, 155, 89, 0.85);
+            animation: scanLine 2.2s ease-in-out infinite;
+        }
+        
+        /* Transizioni fluide per card */
+        .book-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 30px -10px rgba(27, 42, 33, 0.22);
+            border-color: #C29B59;
+        }
+        
+        /* Scrollbar stile antico */
+        ::-webkit-scrollbar {
+            width: 9px;
+            height: 9px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E8DBC3;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6E473B;
+            border-radius: 4px;
+            border: 2px solid #E8DBC3;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4A6B53;
+        }
+    </style>
+</head>
+<body class="text-ink min-h-screen flex flex-col font-sans selection:bg-moss-light selection:text-forest-deep">
+
+    <!-- Header / Barra Superiore in Verde Bosco Profondo -->
+    <header class="relative overflow-hidden bg-forest-deep/95 backdrop-blur-md border-b-2 border-brass sticky top-0 z-30 shadow-lg">
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <!-- Logo e Titolo -->
+                <div class="flex items-center justify-between sm:justify-start gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-forest border border-brass/70 text-brass-light flex items-center justify-center shadow-inner shrink-0">
+                            <i data-lucide="book-open" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-display text-xl sm:text-2xl font-bold tracking-wide text-parchment leading-tight">La Mia Libreria</h1>
+                            <p class="font-serif italic text-xs sm:text-sm text-brass-light/90">Biblioteca digitale personale</p>
+                        </div>
+                    </div>
+                    <!-- Contatore mobile -->
+                    <div class="sm:hidden flex items-center gap-1.5 text-xs text-brass-light bg-forest border border-brass/50 px-3 py-1.5 rounded-full">
+                        <i data-lucide="book-marked" class="w-3.5 h-3.5"></i>
+                        <strong id="totalBooksMobile">0</strong>
+                    </div>
+                </div>
+
+                <!-- Pulsanti Azione -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <button id="openScannerBtn" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-moss hover:bg-moss-dark text-parchment border border-brass/60 text-sm font-medium px-4 py-2.5 rounded-xl shadow-md transition-all active:scale-95">
+                        <i data-lucide="scan-barcode" class="w-4 h-4 text-brass-light"></i>
+                        <span>Scansiona Libro</span>
+                    </button>
+                    <button id="openAddModalBtn" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-mahogany hover:bg-mahogany-dark text-parchment border border-brass/60 text-sm font-medium px-4 py-2.5 rounded-xl shadow-md transition-all active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4 text-brass-light"></i>
+                        <span>Aggiungi Libro</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra di Ricerca Anti-Doppioni -->
+            <div class="mt-4">
+                <div class="relative">
+                    <i data-lucide="search" class="w-5 h-5 text-brass-dark absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Cerca per titolo, autore o ISBN per verificare se lo possiedi già..."
+                        class="w-full pl-11 pr-10 py-3 bg-parchment-light border border-brass/60 rounded-xl text-sm text-ink placeholder:text-ink/50 focus:outline-none focus:ring-2 focus:ring-brass/50 focus:border-brass shadow-inner"
+                    >
+                    <button id="clearSearchBtn" type="button" aria-label="Pulisci ricerca" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-mahogany/70 hover:text-mahogany hover:bg-parchment-dark transition-colors">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div id="searchFeedback" class="hidden"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <!-- Barra Filtri e Modalità Vista -->
+        <section class="flex flex-col gap-3">
+            <!-- Filtri Stato Lettura -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                <button data-filter="Tutti" class="filter-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all bg-forest-deep text-parchment border border-brass/60 shadow-sm">
+                    Tutti <span class="ml-1 opacity-70 text-xs" id="countAll">(0)</span>
+                </button>
+                <button data-filter="Da leggere" class="filter-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all bg-parchment-light text-ink border border-parchment-border hover:border-brass hover:bg-parchment-dark">
+                    Da leggere <span class="ml-1 opacity-70 text-xs" id="countToRead">(0)</span>
+                </button>
+                <button data-filter="In lettura" class="filter-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all bg-parchment-light text-ink border border-parchment-border hover:border-brass hover:bg-parchment-dark">
+                    In lettura <span class="ml-1 opacity-70 text-xs" id="countReading">(0)</span>
+                </button>
+                <button data-filter="Letto" class="filter-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all bg-parchment-light text-ink border border-parchment-border hover:border-brass hover:bg-parchment-dark">
+                    Letto <span class="ml-1 opacity-70 text-xs" id="countRead">(0)</span>
+                </button>
+            </div>
+
+            <!-- Controlli Vista e Filtro Genere (subito sotto i filtri di stato) -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3 flex-1 sm:flex-initial">
+                    <!-- Menu a tendina filtro per genere -->
+                    <div class="relative flex-1 sm:flex-none min-w-[180px]">
+                        <i data-lucide="bookmark" class="w-4 h-4 text-mahogany/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <select id="genreFilterSelect" aria-label="Filtra per genere"
+                            class="w-full pl-9 pr-8 py-2 bg-parchment-light border border-brass/60 rounded-xl text-sm text-forest-deep font-medium focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass shadow-sm appearance-none cursor-pointer">
+                            <option value="Tutti">Tutti i generi</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-mahogany/70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <!-- Selettore di visualizzazione (toggle) stile Ex-Libris -->
+                    <div class="inline-flex items-center p-1 bg-parchment-dark/90 border border-brass/60 rounded-xl shadow-inner" role="group" aria-label="Modalità di visualizzazione">
+                        <button id="viewModeAllBtn" type="button"
+                            class="view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-forest-deep text-parchment border border-brass/50 shadow-sm">
+                            <i data-lucide="layout-grid" class="w-4 h-4 text-brass-light"></i>
+                            <span>Tutti i Libri</span>
+                        </button>
+                        <button id="viewModeGenreBtn" type="button"
+                            class="view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-forest-deep hover:bg-parchment-light/70 border border-transparent">
+                            <i data-lucide="library" class="w-4 h-4"></i>
+                            <span>Per Genere</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Conteggio desktop -->
+                <div class="hidden xl:flex items-center gap-2 text-sm text-forest-deep bg-parchment-light px-4 py-2 rounded-full border border-brass/60 shadow-sm">
+                    <i data-lucide="book-marked" class="w-4 h-4 text-moss"></i>
+                    <span class="font-serif text-base">Collezione: <strong id="totalBooksDesktop" class="font-sans text-sm text-mahogany-dark">0</strong> volumi</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Griglia Unica dei Libri -->
+        <section id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+            <!-- Le schede dei libri verranno inserite qui dinamicamente -->
+        </section>
+
+        <!-- Vista Raggruppata per Genere (Scaffali) -->
+        <section id="genreSectionsContainer" class="hidden space-y-8">
+            <!-- Le sezioni per genere verranno inserite qui dinamicamente -->
+        </section>
+
+        <!-- Stato vuoto -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-16 px-4 text-center vintage-frame bg-parchment-light rounded-2xl max-w-xl mx-auto">
+            <div class="w-20 h-20 rounded-full bg-parchment-dark border border-brass/50 flex items-center justify-center mb-4 text-mahogany/70">
+                <i data-lucide="book-x" class="w-10 h-10"></i>
+            </div>
+            <h3 class="font-display text-xl font-semibold text-forest-deep mb-1">Nessun volume trovato</h3>
+            <p class="font-serif text-base text-ink/70 max-w-md mb-6" id="emptyStateText">
+                Non ci sono libri che corrispondono alla tua ricerca o al filtro selezionato.
+            </p>
+            <button id="emptyAddBtn" class="flex items-center gap-2 bg-mahogany hover:bg-mahogany-dark text-parchment border border-brass/50 font-medium px-5 py-2.5 rounded-xl transition-all shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4 text-brass-light"></i>
+                <span>Aggiungi questo volume</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-brass/40 bg-forest-deep text-parchment/80 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs sm:text-sm space-y-1">
+            <p class="font-display tracking-wider text-brass-light text-xs uppercase">Ex Libris &bull; La Mia Libreria</p>
+            <p class="font-serif italic text-parchment/70">I tuoi volumi sono custoditi automaticamente nel registro del tuo dispositivo.</p>
+        </div>
+    </footer>
+
+    <!-- MODALE: Scanner Libro (Fotocamera + ISBN) -->
+    <div id="scannerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-forest-deep/80 backdrop-blur-sm p-4">
+        <div class="bg-parchment rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border-2 border-brass flex flex-col max-h-[90vh]">
+            <!-- Header Modale -->
+            <div class="px-5 py-4 border-b border-brass/40 flex items-center justify-between bg-forest-deep text-parchment">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-forest border border-brass/50 text-brass-light flex items-center justify-center">
+                        <i data-lucide="scan-barcode" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="font-display text-lg font-semibold tracking-wide">Scansiona Codice ISBN</h2>
+                </div>
+                <button id="closeScannerBtn" class="p-1.5 rounded-lg text-parchment/70 hover:text-brass-light hover:bg-forest transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Corpo Modale -->
+            <div class="p-5 overflow-y-auto space-y-5">
+                <!-- Area Fotocamera -->
+                <div class="relative bg-forest-deep rounded-xl overflow-hidden aspect-[4/3] flex items-center justify-center shadow-inner border border-brass/50">
+                    <video id="cameraPreview" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+                    
+                    <!-- Fallback se fotocamera non disponibile o negata -->
+                    <div id="cameraFallback" class="text-center p-6 text-parchment/80 flex flex-col items-center">
+                        <i data-lucide="camera" class="w-12 h-12 mb-3 text-brass/80"></i>
+                        <p class="font-display text-sm font-medium text-parchment mb-1 tracking-wide">Modalità Scansione Simulata</p>
+                        <p class="font-serif text-sm text-parchment/70 max-w-xs" id="cameraStatusText">
+                            Inquadra il codice a barre sul retro del libro oppure usa i comandi qui sotto per simulare la lettura.
+                        </p>
+                    </div>
+
+                    <!-- Cornice Mirino Barcode -->
+                    <div class="absolute inset-0 pointer-events-none flex items-center justify-center p-6">
+                        <div class="relative w-full max-w-[260px] h-32 border border-brass/50 rounded-lg">
+                            <!-- Angoli ottone -->
+                            <div class="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-4 border-l-4 border-brass rounded-tl-md"></div>
+                            <div class="absolute -top-0.5 -right-0.5 w-6 h-6 border-t-4 border-r-4 border-brass rounded-tr-md"></div>
+                            <div class="absolute -bottom-0.5 -left-0.5 w-6 h-6 border-b-4 border-l-4 border-brass rounded-bl-md"></div>
+                            <div class="absolute -bottom-0.5 -right-0.5 w-6 h-6 border-b-4 border-r-4 border-brass rounded-br-md"></div>
+                            <!-- Linea Laser -->
+                            <div class="scanner-laser"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pulsante Simulazione Rapida -->
+                <button id="simulateScanBtn" class="w-full flex items-center justify-center gap-2 bg-moss hover:bg-moss-dark text-parchment border border-brass/50 font-medium py-3 rounded-xl shadow-sm transition-all active:scale-[0.99]">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-brass-light"></i>
+                    <span>Simula scansione riuscita (volume d'esempio)</span>
+                </button>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-parchment-border"></div>
+                    <span class="flex-shrink mx-3 text-xs text-mahogany/70 font-serif italic text-sm">oppure verifica codice ISBN</span>
+                    <div class="flex-grow border-t border-parchment-border"></div>
+                </div>
+
+                <!-- Inserimento Manuale ISBN -->
+                <div class="flex gap-2">
+                    <input 
+                        type="text" 
+                        id="manualIsbnInput" 
+                        placeholder="Es. 9788804668237"
+                        class="flex-1 px-4 py-2.5 bg-parchment-light border border-parchment-border rounded-xl text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass"
+                    >
+                    <button id="checkIsbnBtn" class="px-4 py-2.5 bg-forest-deep hover:bg-forest text-parchment border border-brass/40 text-sm font-medium rounded-xl transition-colors">
+                        Verifica
+                    </button>
+                </div>
+                <p id="isbnResultMsg" class="hidden text-xs px-3 py-2 rounded-lg"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE: Aggiungi Libro Manualmente -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-forest-deep/80 backdrop-blur-sm p-4">
+        <div class="bg-parchment rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border-2 border-brass flex flex-col max-h-[90vh]">
+            <div class="px-5 py-4 border-b border-brass/40 flex items-center justify-between bg-forest-deep text-parchment">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-forest border border-brass/50 text-brass-light flex items-center justify-center">
+                        <i data-lucide="book-plus" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="font-display text-lg font-semibold tracking-wide">Registra un Volume</h2>
+                </div>
+                <button id="closeAddModalBtn" class="p-1.5 rounded-lg text-parchment/70 hover:text-brass-light hover:bg-forest transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="addBookForm" class="p-5 overflow-y-auto space-y-4">
+                <div>
+                    <label for="bookTitle" class="block text-xs font-semibold text-mahogany uppercase tracking-wider mb-1.5">Titolo *</label>
+                    <input type="text" id="bookTitle" required placeholder="Es. Il nome della rosa"
+                        class="w-full px-4 py-2.5 bg-parchment-light border border-parchment-border rounded-xl text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass">
+                </div>
+
+                <div>
+                    <label for="bookAuthor" class="block text-xs font-semibold text-mahogany uppercase tracking-wider mb-1.5">Autore *</label>
+                    <input type="text" id="bookAuthor" required placeholder="Es. Umberto Eco"
+                        class="w-full px-4 py-2.5 bg-parchment-light border border-parchment-border rounded-xl text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="bookIsbn" class="block text-xs font-semibold text-mahogany uppercase tracking-wider mb-1.5">Codice ISBN</label>
+                        <input type="text" id="bookIsbn" placeholder="Es. 9788845292613"
+                            class="w-full px-4 py-2.5 bg-parchment-light border border-parchment-border rounded-xl text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass">
+                    </div>
+
+                    <div>
+                        <label for="bookGenre" class="block text-xs font-semibold text-mahogany uppercase tracking-wider mb-1.5">Genere</label>
+                        <select id="bookGenre" class="w-full px-4 py-2.5 bg-parchment-light border border-parchment-border rounded-xl text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass">
+                            <option value="Narrativa">Narrativa</option>
+                            <option value="Classico">Classico</option>
+                            <option value="Giallo / Thriller">Giallo / Thriller</option>
+                            <option value="Fantasy / Sci-Fi">Fantasy / Sci-Fi</option>
+                            <option value="Saggistica">Saggistica</option>
+                            <option value="Biografia">Biografia</option>
+                            <option value="Poesia">Poesia</option>
+                            <option value="Storico">Storico</option>
+                            <option value="Altro">Altro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="bookStatus" class="block text-xs font-semibold text-mahogany uppercase tracking-wider mb-1.5">Stato di lettura</label>
+                    <select id="bookStatus" class="w-full px-4 py-2.5 bg-parchment-light border border-parchment-border rounded-xl text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass">
+                        <option value="Da leggere">Da leggere</option>
+                        <option value="In lettura">In lettura</option>
+                        <option value="Letto">Letto</option>
+                    </select>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-3 border-t border-parchment-border">
+                    <button type="button" id="cancelAddBtn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-mahogany hover:bg-parchment-dark transition-colors">
+                        Annulla
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-mahogany hover:bg-mahogany-dark text-parchment border border-brass/50 shadow-sm transition-all active:scale-95">
+                        Custodisci in Libreria
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE: Conferma Eliminazione -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-forest-deep/80 backdrop-blur-sm p-4">
+        <div class="bg-parchment rounded-2xl shadow-2xl w-full max-w-sm p-6 border-2 border-brass text-center">
+            <div class="w-14 h-14 rounded-full bg-mahogany-light border border-mahogany/30 text-mahogany-dark flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="trash-2" class="w-7 h-7"></i>
+            </div>
+            <h3 class="font-display text-lg font-bold text-forest-deep mb-2">Rimuovere il volume?</h3>
+            <p class="font-serif text-base text-ink/75 mb-6" id="deleteBookTitleText">Sei sicuro di voler rimuovere questo libro dalla tua biblioteca?</p>
+            <div class="flex items-center justify-center gap-3">
+                <button id="cancelDeleteBtn" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-medium text-ink bg-parchment-dark hover:bg-parchment-border transition-colors">
+                    Annulla
+                </button>
+                <button id="confirmDeleteBtn" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-medium bg-red-800 hover:bg-red-900 text-parchment border border-brass/30 shadow-sm transition-colors">
+                    Elimina
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifica Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-forest-deep text-parchment border border-brass/70 px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium">
+            <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-brass-light"></i>
+            <span id="toastMessage">Operazione completata</span>
+        </div>
+    </div>
+
+    <script>
+        // --- Configurazione e Dati Iniziali ---
+        const STORAGE_KEY = 'la_mia_libreria_books_v1';
+
+        // Palette rilegature classiche/erbario: bosco, mogano, ocra, bordeaux, legno
+        const COVER_PALETTES = [
+            { bg: 'from-[#2A4232] to-[#17241B]', accent: '#C29B59' }, // Verde bosco profondo
+            { bg: 'from-[#5E3028] to-[#3B1C17]', accent: '#D9B675' }, // Bordeaux/Mogano antico
+            { bg: 'from-[#6B5035] to-[#42301E]', accent: '#E2C68F' }, // Cuoio/Noce
+            { bg: 'from-[#3B5240] to-[#233327]', accent: '#C9AD75' }, // Verde muschio scuro
+            { bg: 'from-[#7A5934] to-[#4A341C]', accent: '#E6CFA0' }, // Ocra invecchiata
+            { bg: 'from-[#334147] to-[#1D262B]', accent: '#C29B59' }, // Ardesia di bosco
+        ];
+
+        const SAMPLE_INITIAL_BOOKS = [
+            {
+                id: '1',
+                title: 'Il nome della rosa',
+                author: 'Umberto Eco',
+                isbn: '9788845292613',
+                genre: 'Storico',
+                status: 'Letto',
+                colorIdx: 1
+            },
+            {
+                id: '2',
+                title: 'Il barone rampante',
+                author: 'Italo Calvino',
+                isbn: '9788804668237',
+                genre: 'Classico',
+                status: 'Letto',
+                colorIdx: 0
+            },
+            {
+                id: '3',
+                title: 'L\'amica geniale',
+                author: 'Elena Ferrante',
+                isbn: '9788866320326',
+                genre: 'Narrativa',
+                status: 'In lettura',
+                colorIdx: 3
+            },
+            {
+                id: '4',
+                title: 'Le otto montagne',
+                author: 'Paolo Cognetti',
+                isbn: '9788806226725',
+                genre: 'Narrativa',
+                status: 'Da leggere',
+                colorIdx: 5
+            },
+            {
+                id: '5',
+                title: 'Se questo è un uomo',
+                author: 'Primo Levi',
+                isbn: '9788806219352',
+                genre: 'Biografia',
+                status: 'Letto',
+                colorIdx: 2
+            }
+        ];
+
+        // Libri di esempio per simulare la scansione
+        const SCANNABLE_SAMPLES = [
+            { title: 'Cent\'anni di solitudine', author: 'Gabriel García Márquez', isbn: '9788804675983', genre: 'Classico' },
+            { title: '1984', author: 'George Orwell', isbn: '9788804668231', genre: 'Fantasy / Sci-Fi' },
+            { title: 'Sapiens. Da animali a dèi', author: 'Yuval Noah Harari', isbn: '9788845296499', genre: 'Saggistica' },
+            { title: 'Il piccolo principe', author: 'Antoine de Saint-Exupéry', isbn: '9788845276224', genre: 'Classico' },
+            { title: 'La coscienza di Zeno', author: 'Italo Svevo', isbn: '9788804668244', genre: 'Classico' }
+        ];
+
+        // Stato Applicazione
+        let books = [];
+        let currentFilter = 'Tutti';
+        let currentGenreFilter = 'Tutti';
+        let currentViewMode = 'all'; // 'all' | 'genre'
+        let collapsedGenres = new Set();
+        let searchQuery = '';
+        let bookToDeleteId = null;
+        let cameraStream = null;
+        let scanSampleIndex = 0;
+
+        // Elementi DOM
+        const booksGrid = document.getElementById('booksGrid');
+        const genreSectionsContainer = document.getElementById('genreSectionsContainer');
+        const genreFilterSelect = document.getElementById('genreFilterSelect');
+        const viewModeAllBtn = document.getElementById('viewModeAllBtn');
+        const viewModeGenreBtn = document.getElementById('viewModeGenreBtn');
+        const emptyState = document.getElementById('emptyState');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const searchFeedback = document.getElementById('searchFeedback');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+
+        // Modali
+        const scannerModal = document.getElementById('scannerModal');
+        const addModal = document.getElementById('addModal');
+        const deleteModal = document.getElementById('deleteModal');
+        const addBookForm = document.getElementById('addBookForm');
+
+        // --- Inizializzazione ---
+        function init() {
+            loadBooks();
+            lucide.createIcons();
+            render();
+            bindEvents();
+        }
+
+        function loadBooks() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    books = JSON.parse(stored);
+                } else {
+                    books = [...SAMPLE_INITIAL_BOOKS];
+                    saveBooks();
+                }
+            } catch (e) {
+                console.error('Errore nel caricamento da localStorage:', e);
+                books = [...SAMPLE_INITIAL_BOOKS];
+            }
+        }
+
+        function saveBooks() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+            } catch (e) {
+                console.error('Errore nel salvataggio su localStorage:', e);
+            }
+        }
+
+        // --- Rendering ---
+        function updateCounts() {
+            const total = books.length;
+            const toRead = books.filter(b => b.status === 'Da leggere').length;
+            const reading = books.filter(b => b.status === 'In lettura').length;
+            const read = books.filter(b => b.status === 'Letto').length;
+
+            document.getElementById('totalBooksMobile').textContent = total;
+            document.getElementById('totalBooksDesktop').textContent = total;
+            document.getElementById('countAll').textContent = `(${total})`;
+            document.getElementById('countToRead').textContent = `(${toRead})`;
+            document.getElementById('countReading').textContent = `(${reading})`;
+            document.getElementById('countRead').textContent = `(${read})`;
+        }
+
+        function updateGenreDropdown() {
+            const genres = Array.from(new Set(books.map(b => b.genre || 'Generale'))).sort((a, b) => a.localeCompare(b, 'it'));
+            
+            // Se il genere selezionato non esiste più, torna a "Tutti"
+            if (currentGenreFilter !== 'Tutti' && !genres.includes(currentGenreFilter)) {
+                currentGenreFilter = 'Tutti';
+            }
+
+            genreFilterSelect.innerHTML = `<option value="Tutti">Tutti i generi (${genres.length})</option>` +
+                genres.map(g => {
+                    const count = books.filter(b => (b.genre || 'Generale') === g).length;
+                    const selected = g === currentGenreFilter ? 'selected' : '';
+                    return `<option value="${escapeHtml(g)}" ${selected}>${escapeHtml(g)} (${count})</option>`;
+                }).join('');
+        }
+
+        function buildBookCardHtml(book) {
+            const palette = COVER_PALETTES[(book.colorIdx ?? 0) % COVER_PALETTES.length];
+            const badgeClass = getStatusBadgeClasses(book.status);
+            const nextStatus = getNextStatus(book.status);
+
+            return `
+                <article class="book-card bg-parchment-light rounded-2xl border border-parchment-border overflow-hidden flex flex-col shadow-md">
+                    <!-- Copertina rilegata stile erbario / classico -->
+                    <div class="relative h-48 bg-gradient-to-br ${palette.bg} leather-cover p-5 flex flex-col justify-between text-parchment overflow-hidden border-b-2 border-brass/60">
+                        <!-- Effetto dorso in pelle con nervi dorati -->
+                        <div class="absolute left-0 top-0 bottom-0 w-4 bg-black/30 shadow-inner border-r border-brass/25"></div>
+                        <div class="absolute left-0 top-8 w-4 h-0.5 bg-brass/40"></div>
+                        <div class="absolute left-0 bottom-8 w-4 h-0.5 bg-brass/40"></div>
+                        <!-- Cornice interna dorata sottile -->
+                        <div class="absolute inset-2.5 left-6 border border-brass/35 rounded-md pointer-events-none"></div>
+                        <!-- Motivo botanico discreto -->
+                        <div class="absolute right-3 bottom-3 opacity-15 pointer-events-none text-brass-light">
+                            <i data-lucide="leaf" class="w-16 h-16"></i>
+                        </div>
+
+                        <div class="pl-4 flex justify-between items-start gap-2 relative z-10">
+                            <span class="text-[10px] uppercase tracking-widest font-medium px-2 py-0.5 rounded bg-black/25 border border-brass/35 text-brass-light backdrop-blur-sm">
+                                ${escapeHtml(book.genre || 'Generale')}
+                            </span>
+                            <button onclick="requestDelete('${book.id}')" title="Elimina libro"
+                                class="p-1.5 rounded-lg bg-black/20 hover:bg-red-900 text-parchment/80 hover:text-parchment border border-transparent hover:border-brass/40 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div class="pl-4 pr-1 relative z-10">
+                            <h3 class="font-serif text-2xl font-semibold leading-tight line-clamp-2 text-parchment drop-shadow-sm">
+                                ${escapeHtml(book.title)}
+                            </h3>
+                            <p class="font-serif italic text-sm text-brass-light mt-1 line-clamp-1">
+                                ${escapeHtml(book.author)}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Dettagli e Azioni su pergamena -->
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-4 bg-parchment-light">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${badgeClass}">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                    ${escapeHtml(book.status)}
+                                </span>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 text-xs text-mahogany/80">
+                                <i data-lucide="barcode" class="w-4 h-4 text-brass-dark"></i>
+                                <span class="font-mono tracking-tight">${book.isbn ? escapeHtml(book.isbn) : 'ISBN non inserito'}</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-parchment-border flex items-center justify-between">
+                            <button onclick="cycleStatus('${book.id}')" 
+                                class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-medium bg-parchment-dark/80 hover:bg-moss hover:text-parchment text-forest-deep border border-parchment-border hover:border-brass/60 transition-colors">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                <span>Segna come "${nextStatus}"</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function updateViewModeButtons() {
+            if (currentViewMode === 'all') {
+                viewModeAllBtn.className = 'view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-forest-deep text-parchment border border-brass/50 shadow-sm';
+                viewModeGenreBtn.className = 'view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-forest-deep hover:bg-parchment-light/70 border border-transparent';
+            } else {
+                viewModeGenreBtn.className = 'view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-forest-deep text-parchment border border-brass/50 shadow-sm';
+                viewModeAllBtn.className = 'view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-forest-deep hover:bg-parchment-light/70 border border-transparent';
+            }
+        }
+
+        window.toggleGenreSection = function(genreName) {
+            if (collapsedGenres.has(genreName)) {
+                collapsedGenres.delete(genreName);
+            } else {
+                collapsedGenres.add(genreName);
+            }
+            render();
+        };
+
+        function getStatusBadgeClasses(status) {
+            switch (status) {
+                case 'Letto':
+                    return 'bg-moss-light text-forest-deep border-moss/40';
+                case 'In lettura':
+                    return 'bg-[#F5E9D0] text-[#7A561E] border-brass/60';
+                case 'Da leggere':
+                default:
+                    return 'bg-mahogany-light text-mahogany-dark border-mahogany/30';
+            }
+        }
+
+        function getNextStatus(currentStatus) {
+            const order = ['Da leggere', 'In lettura', 'Letto'];
+            const idx = order.indexOf(currentStatus);
+            return order[(idx + 1) % order.length];
+        }
+
+        function renderSearchFeedback(matchingBooks) {
+            const q = searchQuery.trim();
+            if (!q) {
+                searchFeedback.classList.add('hidden');
+                return;
+            }
+
+            searchFeedback.classList.remove('hidden');
+            if (matchingBooks.length > 0) {
+                searchFeedback.className = 'mt-2.5 px-4 py-2.5 rounded-xl text-sm flex flex-wrap items-center justify-between gap-2 bg-moss-light text-forest-deep border border-brass/60';
+                searchFeedback.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 text-moss-dark"></i>
+                        <span><strong>Trovato in biblioteca!</strong> Hai già ${matchingBooks.length === 1 ? '1 volume' : matchingBooks.length + ' volumi'} che corrisponde a "${escapeHtml(q)}".</span>
+                    </div>
+                `;
+            } else {
+                searchFeedback.className = 'mt-2.5 px-4 py-2.5 rounded-xl text-sm flex flex-wrap items-center justify-between gap-2 bg-parchment-light text-mahogany-dark border border-brass/70';
+                searchFeedback.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-mahogany"></i>
+                        <span><strong>Non presente in biblioteca.</strong> Nessun risultato per "${escapeHtml(q)}".</span>
+                    </div>
+                    <button onclick="openAddWithQuery('${escapeHtml(q).replace(/'/g, "\\'")}')" class="text-xs font-semibold underline hover:no-underline text-forest-deep">
+                        + Registralo ora
+                    </button>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function render() {
+            updateCounts();
+            updateGenreDropdown();
+            updateViewModeButtons();
+
+            const q = searchQuery.trim().toLowerCase();
+            
+            // Ricerca su tutti i libri per il feedback di doppione
+            const allMatchingSearch = q
+                ? books.filter(b =>
+                    b.title.toLowerCase().includes(q) ||
+                    b.author.toLowerCase().includes(q) ||
+                    (b.isbn && b.isbn.toLowerCase().includes(q))
+                )
+                : books;
+
+            renderSearchFeedback(allMatchingSearch);
+
+            // Applica filtro di stato
+            let filteredBooks = currentFilter === 'Tutti'
+                ? allMatchingSearch
+                : allMatchingSearch.filter(b => b.status === currentFilter);
+
+            // Applica filtro di genere
+            if (currentGenreFilter !== 'Tutti') {
+                filteredBooks = filteredBooks.filter(b => (b.genre || 'Generale') === currentGenreFilter);
+            }
+
+            if (filteredBooks.length === 0) {
+                booksGrid.innerHTML = '';
+                booksGrid.classList.add('hidden');
+                genreSectionsContainer.innerHTML = '';
+                genreSectionsContainer.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                
+                const emptyText = document.getElementById('emptyStateText');
+                if (q) {
+                    emptyText.textContent = `Nessun libro trovato per "${searchQuery}". Vuoi aggiungerlo alla tua collezione?`;
+                } else if (currentGenreFilter !== 'Tutti') {
+                    emptyText.textContent = `Non hai ancora libri nel genere "${currentGenreFilter}" con i filtri selezionati.`;
+                } else {
+                    emptyText.textContent = `Non hai ancora libri con lo stato "${currentFilter}".`;
+                }
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+
+                if (currentViewMode === 'all') {
+                    genreSectionsContainer.classList.add('hidden');
+                    genreSectionsContainer.innerHTML = '';
+                    booksGrid.classList.remove('hidden');
+                    booksGrid.innerHTML = filteredBooks.map(book => buildBookCardHtml(book)).join('');
+                } else {
+                    booksGrid.classList.add('hidden');
+                    booksGrid.innerHTML = '';
+                    genreSectionsContainer.classList.remove('hidden');
+
+                    // Raggruppa per genere
+                    const grouped = {};
+                    filteredBooks.forEach(book => {
+                        const g = book.genre || 'Generale';
+                        if (!grouped[g]) grouped[g] = [];
+                        grouped[g].push(book);
+                    });
+
+                    const sortedGenres = Object.keys(grouped).sort((a, b) => a.localeCompare(b, 'it'));
+
+                    genreSectionsContainer.innerHTML = sortedGenres.map(genreName => {
+                        const genreBooks = grouped[genreName];
+                        const isCollapsed = collapsedGenres.has(genreName);
+                        const escapedGenre = escapeHtml(genreName).replace(/'/g, "\\'");
+
+                        return `
+                            <div class="vintage-frame bg-parchment-light/75 rounded-2xl overflow-hidden shadow-sm">
+                                <button type="button" onclick="toggleGenreSection('${escapedGenre}')"
+                                    class="w-full px-5 py-3.5 bg-forest-deep text-parchment flex items-center justify-between gap-3 border-b-2 border-brass/70 hover:bg-forest transition-colors text-left">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-lg bg-forest border border-brass/50 text-brass-light flex items-center justify-center shrink-0">
+                                            <i data-lucide="bookmark" class="w-4 h-4"></i>
+                                        </div>
+                                        <h2 class="font-display text-lg sm:text-xl font-semibold tracking-wide text-parchment">
+                                            ${escapeHtml(genreName)}
+                                        </h2>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-parchment/15 border border-brass/60 text-brass-light">
+                                            ${genreBooks.length} ${genreBooks.length === 1 ? 'volume' : 'volumi'}
+                                        </span>
+                                        <i data-lucide="${isCollapsed ? 'chevron-down' : 'chevron-up'}" class="w-5 h-5 text-brass-light"></i>
+                                    </div>
+                                </button>
+
+                                <div class="${isCollapsed ? 'hidden' : 'p-5 sm:p-6'}">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+                                        ${genreBooks.map(book => buildBookCardHtml(book)).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            lucide.createIcons();
+        }
+
+        // --- Azioni sui Libri ---
+        window.cycleStatus = function(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+            book.status = getNextStatus(book.status);
+            saveBooks();
+            render();
+            showToast(`Stato aggiornato: "${book.status}"`);
+        };
+
+        window.requestDelete = function(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+            bookToDeleteId = id;
+            document.getElementById('deleteBookTitleText').textContent = `Sei sicuro di voler rimuovere "${book.title}" dalla tua biblioteca?`;
+            openModal(deleteModal);
+        };
+
+        function confirmDelete() {
+            if (!bookToDeleteId) return;
+            const deleted = books.find(b => b.id === bookToDeleteId);
+            books = books.filter(b => b.id !== bookToDeleteId);
+            bookToDeleteId = null;
+            saveBooks();
+            closeModal(deleteModal);
+            render();
+            if (deleted) showToast(`"${deleted.title}" eliminato.`);
+        }
+
+        window.openAddWithQuery = function(query) {
+            document.getElementById('bookTitle').value = /^\d{10,13}$/.test(query.replace(/-/g, '')) ? '' : query;
+            document.getElementById('bookIsbn').value = /^\d{10,13}$/.test(query.replace(/-/g, '')) ? query : '';
+            openModal(addModal);
+        };
+
+        // --- Gestione Modali e Fotocamera ---
+        function openModal(modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeModal(modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        async function startCamera() {
+            const video = document.getElementById('cameraPreview');
+            const fallback = document.getElementById('cameraFallback');
+            const statusText = document.getElementById('cameraStatusText');
+
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                try {
+                    cameraStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'environment' }
+                    });
+                    video.srcObject = cameraStream;
+                    video.classList.remove('hidden');
+                    fallback.classList.add('hidden');
+                } catch (err) {
+                    video.classList.add('hidden');
+                    fallback.classList.remove('hidden');
+                    statusText.textContent = 'Fotocamera non autorizzata o non presente. Usa la simulazione rapida qui sotto.';
+                }
+            } else {
+                video.classList.add('hidden');
+                fallback.classList.remove('hidden');
+            }
+        }
+
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            const video = document.getElementById('cameraPreview');
+            video.srcObject = null;
+            video.classList.add('hidden');
+            document.getElementById('cameraFallback').classList.remove('hidden');
+        }
+
+        function simulateSuccessfulScan() {
+            const sample = SCANNABLE_SAMPLES[scanSampleIndex % SCANNABLE_SAMPLES.length];
+            scanSampleIndex++;
+
+            stopCamera();
+            closeModal(scannerModal);
+
+            // Controlla se esiste già
+            const exists = books.some(b => b.isbn === sample.isbn);
+            if (exists) {
+                searchInput.value = sample.isbn;
+                searchQuery = sample.isbn;
+                clearSearchBtn.classList.remove('hidden');
+                render();
+                showToast(`"${sample.title}" è già nella tua libreria!`, 'alert-circle');
+            } else {
+                // Pre-compila la modale di aggiunta
+                document.getElementById('bookTitle').value = sample.title;
+                document.getElementById('bookAuthor').value = sample.author;
+                document.getElementById('bookIsbn').value = sample.isbn;
+                document.getElementById('bookGenre').value = sample.genre;
+                document.getElementById('bookStatus').value = 'Da leggere';
+                openModal(addModal);
+                showToast(`Codice scansionato: "${sample.title}"`);
+            }
+        }
+
+        // --- Event Listeners ---
+        function bindEvents() {
+            // Ricerca
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                clearSearchBtn.classList.toggle('hidden', !searchQuery);
+                render();
+            });
+
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchQuery = '';
+                clearSearchBtn.classList.add('hidden');
+                searchInput.focus();
+                render();
+            });
+
+            // Filtri
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentFilter = btn.dataset.filter;
+                    filterButtons.forEach(b => {
+                        if (b === btn) {
+                            b.classList.remove('bg-parchment-light', 'text-ink', 'border-parchment-border', 'hover:border-brass', 'hover:bg-parchment-dark');
+                            b.classList.add('bg-forest-deep', 'text-parchment', 'border-brass/60', 'shadow-sm');
+                        } else {
+                            b.classList.remove('bg-forest-deep', 'text-parchment', 'border-brass/60', 'shadow-sm');
+                            b.classList.add('bg-parchment-light', 'text-ink', 'border-parchment-border', 'hover:border-brass', 'hover:bg-parchment-dark');
+                        }
+                    });
+                    render();
+                });
+            });
+
+            // Filtro rapido per genere
+            genreFilterSelect.addEventListener('change', (e) => {
+                currentGenreFilter = e.target.value;
+                render();
+            });
+
+            // Selettore vista Tutti i Libri / Per Genere
+            viewModeAllBtn.addEventListener('click', () => {
+                currentViewMode = 'all';
+                render();
+            });
+
+            viewModeGenreBtn.addEventListener('click', () => {
+                currentViewMode = 'genre';
+                render();
+            });
+
+            // Scanner Modale
+            document.getElementById('openScannerBtn').addEventListener('click', () => {
+                document.getElementById('isbnResultMsg').classList.add('hidden');
+                document.getElementById('manualIsbnInput').value = '';
+                openModal(scannerModal);
+                startCamera();
+            });
+
+            document.getElementById('closeScannerBtn').addEventListener('click', () => {
+                stopCamera();
+                closeModal(scannerModal);
+            });
+
+            document.getElementById('simulateScanBtn').addEventListener('click', simulateSuccessfulScan);
+
+            document.getElementById('checkIsbnBtn').addEventListener('click', () => {
+                const rawIsbn = document.getElementById('manualIsbnInput').value.trim();
+                const msg = document.getElementById('isbnResultMsg');
+                if (!rawIsbn) return;
+
+                const found = books.find(b => b.isbn && b.isbn.replace(/-/g, '') === rawIsbn.replace(/-/g, ''));
+                msg.classList.remove('hidden');
+                if (found) {
+                    msg.className = 'text-xs px-3 py-2 rounded-lg bg-moss-light text-forest-deep border border-moss/40';
+                    msg.textContent = `Già presente! "${found.title}" di ${found.author} (${found.status}).`;
+                } else {
+                    msg.className = 'text-xs px-3 py-2 rounded-lg bg-mahogany-light text-mahogany-dark border border-mahogany/30';
+                    msg.textContent = `ISBN non trovato in libreria. Puoi registrarlo manualmente.`;
+                }
+            });
+
+            // Aggiungi Modale
+            document.getElementById('openAddModalBtn').addEventListener('click', () => {
+                addBookForm.reset();
+                openModal(addModal);
+            });
+
+            document.getElementById('emptyAddBtn').addEventListener('click', () => {
+                addBookForm.reset();
+                if (searchQuery.trim()) {
+                    document.getElementById('bookTitle').value = searchQuery.trim();
+                }
+                openModal(addModal);
+            });
+
+            document.getElementById('closeAddModalBtn').addEventListener('click', () => closeModal(addModal));
+            document.getElementById('cancelAddBtn').addEventListener('click', () => closeModal(addModal));
+
+            addBookForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('bookTitle').value.trim();
+                const author = document.getElementById('bookAuthor').value.trim();
+                const isbn = document.getElementById('bookIsbn').value.trim();
+                const genre = document.getElementById('bookGenre').value;
+                const status = document.getElementById('bookStatus').value;
+
+                if (!title || !author) return;
+
+                const newBook = {
+                    id: Date.now().toString(),
+                    title,
+                    author,
+                    isbn,
+                    genre,
+                    status,
+                    colorIdx: Math.floor(Math.random() * COVER_PALETTES.length)
+                };
+
+                books.unshift(newBook);
+                saveBooks();
+                closeModal(addModal);
+                addBookForm.reset();
+                render();
+                showToast(`"${newBook.title}" aggiunto alla libreria!`);
+            });
+
+            // Delete Modale
+            document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+                bookToDeleteId = null;
+                closeModal(deleteModal);
+            });
+            document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
+
+            // Chiudi modali cliccando sullo sfondo
+            [scannerModal, addModal, deleteModal].forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        if (modal === scannerModal) stopCamera();
+                        closeModal(modal);
+                    }
+                });
+            });
+        }
+
+        // --- Utility ---
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let toastTimer = null;
+        function showToast(message, iconName = 'check-circle') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
+
+            msgEl.textContent = message;
+            iconEl.setAttribute('data-lucide', iconName);
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3200);
+        }
+
+        // Avvio
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
