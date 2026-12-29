@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Html5-QRCode per la scansione reale dei codici a barre ISBN -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     
     <script>
         tailwind.config = {
@@ -214,6 +216,19 @@
                         <i data-lucide="chevron-down" class="w-4 h-4 text-mahogany/70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     </div>
 
+                    <!-- Menu a tendina ordinamento alfabetico -->
+                    <div class="relative flex-1 sm:flex-none min-w-[170px]">
+                        <i data-lucide="arrow-up-down" class="w-4 h-4 text-mahogany/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <select id="sortSelect" aria-label="Ordina libri"
+                            class="w-full pl-9 pr-8 py-2 bg-parchment-light border border-brass/60 rounded-xl text-sm text-forest-deep font-medium focus:outline-none focus:ring-2 focus:ring-brass/40 focus:border-brass shadow-sm appearance-none cursor-pointer">
+                            <option value="recent">Ordine: Predefinito</option>
+                            <option value="title-asc">Titolo: A - Z</option>
+                            <option value="title-desc">Titolo: Z - A</option>
+                            <option value="author-asc">Autore: A - Z</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-mahogany/70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
                     <!-- Selettore di visualizzazione (toggle) stile Ex-Libris -->
                     <div class="inline-flex items-center p-1 bg-parchment-dark/90 border border-brass/60 rounded-xl shadow-inner" role="group" aria-label="Modalità di visualizzazione">
                         <button id="viewModeAllBtn" type="button"
@@ -225,6 +240,11 @@
                             class="view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-forest-deep hover:bg-parchment-light/70 border border-transparent">
                             <i data-lucide="library" class="w-4 h-4"></i>
                             <span>Per Genere</span>
+                        </button>
+                        <button id="viewModeAuthorBtn" type="button"
+                            class="view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-forest-deep hover:bg-parchment-light/70 border border-transparent">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                            <span>Per Autore</span>
                         </button>
                     </div>
                 </div>
@@ -291,7 +311,8 @@
             <div class="p-5 overflow-y-auto space-y-5">
                 <!-- Area Fotocamera -->
                 <div class="relative bg-forest-deep rounded-xl overflow-hidden aspect-[4/3] flex items-center justify-center shadow-inner border border-brass/50">
-                    <video id="cameraPreview" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+                    <!-- Contenitore per html5-qrcode -->
+                    <div id="reader" class="w-full h-full hidden"></div>
                     
                     <!-- Fallback se fotocamera non disponibile o negata -->
                     <div id="cameraFallback" class="text-center p-6 text-parchment/80 flex flex-col items-center">
@@ -303,7 +324,7 @@
                     </div>
 
                     <!-- Cornice Mirino Barcode -->
-                    <div class="absolute inset-0 pointer-events-none flex items-center justify-center p-6">
+                    <div id="scannerOverlay" class="absolute inset-0 pointer-events-none flex items-center justify-center p-6">
                         <div class="relative w-full max-w-[260px] h-32 border border-brass/50 rounded-lg">
                             <!-- Angoli ottone -->
                             <div class="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-4 border-l-4 border-brass rounded-tl-md"></div>
@@ -519,19 +540,24 @@
         let books = [];
         let currentFilter = 'Tutti';
         let currentGenreFilter = 'Tutti';
-        let currentViewMode = 'all'; // 'all' | 'genre'
+        let currentSort = 'recent'; // 'recent' | 'title-asc' | 'title-desc' | 'author-asc'
+        let currentViewMode = 'all'; // 'all' | 'genre' | 'author'
         let collapsedGenres = new Set();
+        let collapsedAuthors = new Set();
         let searchQuery = '';
         let bookToDeleteId = null;
-        let cameraStream = null;
+        let html5QrCode = null;
+        let isScanning = false;
         let scanSampleIndex = 0;
 
         // Elementi DOM
         const booksGrid = document.getElementById('booksGrid');
         const genreSectionsContainer = document.getElementById('genreSectionsContainer');
         const genreFilterSelect = document.getElementById('genreFilterSelect');
+        const sortSelect = document.getElementById('sortSelect');
         const viewModeAllBtn = document.getElementById('viewModeAllBtn');
         const viewModeGenreBtn = document.getElementById('viewModeGenreBtn');
+        const viewModeAuthorBtn = document.getElementById('viewModeAuthorBtn');
         const emptyState = document.getElementById('emptyState');
         const searchInput = document.getElementById('searchInput');
         const clearSearchBtn = document.getElementById('clearSearchBtn');
@@ -675,13 +701,12 @@
         }
 
         function updateViewModeButtons() {
-            if (currentViewMode === 'all') {
-                viewModeAllBtn.className = 'view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-forest-deep text-parchment border border-brass/50 shadow-sm';
-                viewModeGenreBtn.className = 'view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-forest-deep hover:bg-parchment-light/70 border border-transparent';
-            } else {
-                viewModeGenreBtn.className = 'view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-forest-deep text-parchment border border-brass/50 shadow-sm';
-                viewModeAllBtn.className = 'view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-forest-deep hover:bg-parchment-light/70 border border-transparent';
-            }
+            const activeClasses = 'view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-forest-deep text-parchment border border-brass/50 shadow-sm';
+            const inactiveClasses = 'view-mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-forest-deep hover:bg-parchment-light/70 border border-transparent';
+
+            viewModeAllBtn.className = currentViewMode === 'all' ? activeClasses : inactiveClasses;
+            viewModeGenreBtn.className = currentViewMode === 'genre' ? activeClasses : inactiveClasses;
+            viewModeAuthorBtn.className = currentViewMode === 'author' ? activeClasses : inactiveClasses;
         }
 
         window.toggleGenreSection = function(genreName) {
@@ -689,6 +714,15 @@
                 collapsedGenres.delete(genreName);
             } else {
                 collapsedGenres.add(genreName);
+            }
+            render();
+        };
+
+        window.toggleAuthorSection = function(authorName) {
+            if (collapsedAuthors.has(authorName)) {
+                collapsedAuthors.delete(authorName);
+            } else {
+                collapsedAuthors.add(authorName);
             }
             render();
         };
@@ -770,6 +804,16 @@
                 filteredBooks = filteredBooks.filter(b => (b.genre || 'Generale') === currentGenreFilter);
             }
 
+            // Applica ordinamento selezionato (creando una copia per non mutare l'array originale)
+            filteredBooks = [...filteredBooks];
+            if (currentSort === 'title-asc') {
+                filteredBooks.sort((a, b) => a.title.localeCompare(b.title, 'it', { sensitivity: 'base' }));
+            } else if (currentSort === 'title-desc') {
+                filteredBooks.sort((a, b) => b.title.localeCompare(a.title, 'it', { sensitivity: 'base' }));
+            } else if (currentSort === 'author-asc') {
+                filteredBooks.sort((a, b) => a.author.localeCompare(b.author, 'it', { sensitivity: 'base' }));
+            }
+
             if (filteredBooks.length === 0) {
                 booksGrid.innerHTML = '';
                 booksGrid.classList.add('hidden');
@@ -800,36 +844,43 @@
                     booksGrid.innerHTML = '';
                     genreSectionsContainer.classList.remove('hidden');
 
-                    // Raggruppa per genere
+                    const isAuthorMode = currentViewMode === 'author';
+                    const collapsedSet = isAuthorMode ? collapsedAuthors : collapsedGenres;
+                    const toggleFnName = isAuthorMode ? 'toggleAuthorSection' : 'toggleGenreSection';
+                    const iconName = isAuthorMode ? 'user' : 'bookmark';
+
+                    // Raggruppa per genere o per autore
                     const grouped = {};
                     filteredBooks.forEach(book => {
-                        const g = book.genre || 'Generale';
-                        if (!grouped[g]) grouped[g] = [];
-                        grouped[g].push(book);
+                        const key = isAuthorMode
+                            ? (book.author ? book.author.trim() : 'Autore sconosciuto')
+                            : (book.genre || 'Generale');
+                        if (!grouped[key]) grouped[key] = [];
+                        grouped[key].push(book);
                     });
 
-                    const sortedGenres = Object.keys(grouped).sort((a, b) => a.localeCompare(b, 'it'));
+                    const sortedKeys = Object.keys(grouped).sort((a, b) => a.localeCompare(b, 'it'));
 
-                    genreSectionsContainer.innerHTML = sortedGenres.map(genreName => {
-                        const genreBooks = grouped[genreName];
-                        const isCollapsed = collapsedGenres.has(genreName);
-                        const escapedGenre = escapeHtml(genreName).replace(/'/g, "\\'");
+                    genreSectionsContainer.innerHTML = sortedKeys.map(groupName => {
+                        const groupBooks = grouped[groupName];
+                        const isCollapsed = collapsedSet.has(groupName);
+                        const escapedName = escapeHtml(groupName).replace(/'/g, "\\'");
 
                         return `
                             <div class="vintage-frame bg-parchment-light/75 rounded-2xl overflow-hidden shadow-sm">
-                                <button type="button" onclick="toggleGenreSection('${escapedGenre}')"
+                                <button type="button" onclick="${toggleFnName}('${escapedName}')"
                                     class="w-full px-5 py-3.5 bg-forest-deep text-parchment flex items-center justify-between gap-3 border-b-2 border-brass/70 hover:bg-forest transition-colors text-left">
                                     <div class="flex items-center gap-3">
                                         <div class="w-8 h-8 rounded-lg bg-forest border border-brass/50 text-brass-light flex items-center justify-center shrink-0">
-                                            <i data-lucide="bookmark" class="w-4 h-4"></i>
+                                            <i data-lucide="${iconName}" class="w-4 h-4"></i>
                                         </div>
                                         <h2 class="font-display text-lg sm:text-xl font-semibold tracking-wide text-parchment">
-                                            ${escapeHtml(genreName)}
+                                            ${escapeHtml(groupName)}
                                         </h2>
                                     </div>
                                     <div class="flex items-center gap-3">
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-parchment/15 border border-brass/60 text-brass-light">
-                                            ${genreBooks.length} ${genreBooks.length === 1 ? 'volume' : 'volumi'}
+                                            ${groupBooks.length} ${groupBooks.length === 1 ? 'volume' : 'volumi'}
                                         </span>
                                         <i data-lucide="${isCollapsed ? 'chevron-down' : 'chevron-up'}" class="w-5 h-5 text-brass-light"></i>
                                     </div>
@@ -837,7 +888,7 @@
 
                                 <div class="${isCollapsed ? 'hidden' : 'p-5 sm:p-6'}">
                                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-                                        ${genreBooks.map(book => buildBookCardHtml(book)).join('')}
+                                        ${groupBooks.map(book => buildBookCardHtml(book)).join('')}
                                     </div>
                                 </div>
                             </div>
@@ -898,38 +949,120 @@
         }
 
         async function startCamera() {
-            const video = document.getElementById('cameraPreview');
+            const readerEl = document.getElementById('reader');
             const fallback = document.getElementById('cameraFallback');
             const statusText = document.getElementById('cameraStatusText');
+            const overlay = document.getElementById('scannerOverlay');
 
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                try {
-                    cameraStream = await navigator.mediaDevices.getUserMedia({
-                        video: { facingMode: 'environment' }
-                    });
-                    video.srcObject = cameraStream;
-                    video.classList.remove('hidden');
-                    fallback.classList.add('hidden');
-                } catch (err) {
-                    video.classList.add('hidden');
-                    fallback.classList.remove('hidden');
-                    statusText.textContent = 'Fotocamera non autorizzata o non presente. Usa la simulazione rapida qui sotto.';
-                }
-            } else {
-                video.classList.add('hidden');
+            if (typeof Html5Qrcode === 'undefined') {
+                readerEl.classList.add('hidden');
                 fallback.classList.remove('hidden');
+                overlay.classList.remove('hidden');
+                statusText.textContent = 'Libreria scanner non caricata. Usa la simulazione rapida o inserisci l\'ISBN manualmente.';
+                return;
+            }
+
+            try {
+                if (!html5QrCode) {
+                    html5QrCode = new Html5Qrcode("reader");
+                }
+                
+                readerEl.classList.remove('hidden');
+                fallback.classList.add('hidden');
+                overlay.classList.add('hidden');
+
+                await html5QrCode.start(
+                    { facingMode: "environment" },
+                    {
+                        fps: 10,
+                        qrbox: { width: 250, height: 120 },
+                        aspectRatio: 1.333334
+                    },
+                    async (decodedText) => {
+                        if (isScanning) return;
+                        isScanning = true;
+                        
+                        const cleanIsbn = decodedText.replace(/[^0-9X]/gi, '');
+                        await stopCamera();
+                        closeModal(scannerModal);
+                        
+                        showToast(`Codice letto: ${cleanIsbn}. Ricerca dati...`);
+                        await handleScannedIsbn(cleanIsbn);
+                        
+                        setTimeout(() => { isScanning = false; }, 1000);
+                    },
+                    () => {
+                        // Errori di frame ignorati per fluidità
+                    }
+                );
+            } catch (err) {
+                console.error('Errore avvio fotocamera:', err);
+                readerEl.classList.add('hidden');
+                fallback.classList.remove('hidden');
+                overlay.classList.remove('hidden');
+                statusText.textContent = 'Fotocamera non autorizzata o non presente. Usa la simulazione rapida qui sotto.';
             }
         }
 
-        function stopCamera() {
-            if (cameraStream) {
-                cameraStream.getTracks().forEach(track => track.stop());
-                cameraStream = null;
+        async function stopCamera() {
+            if (html5QrCode && html5QrCode.isScanning) {
+                try {
+                    await html5QrCode.stop();
+                } catch (err) {
+                    console.warn('Errore arresto scanner:', err);
+                }
             }
-            const video = document.getElementById('cameraPreview');
-            video.srcObject = null;
-            video.classList.add('hidden');
-            document.getElementById('cameraFallback').classList.remove('hidden');
+            const readerEl = document.getElementById('reader');
+            const fallback = document.getElementById('cameraFallback');
+            const overlay = document.getElementById('scannerOverlay');
+            if (readerEl) readerEl.classList.add('hidden');
+            if (fallback) fallback.classList.remove('hidden');
+            if (overlay) overlay.classList.remove('hidden');
+        }
+
+        async function handleScannedIsbn(isbn) {
+            // Controlla se è già presente nella libreria
+            const existing = books.find(b => b.isbn && b.isbn.replace(/-/g, '') === isbn);
+            if (existing) {
+                searchInput.value = isbn;
+                searchQuery = isbn;
+                clearSearchBtn.classList.remove('hidden');
+                render();
+                showToast(`"${existing.title}" è già nella tua libreria!`, 'alert-circle');
+                return;
+            }
+
+            // Cerca informazioni online tramite Open Library API
+            let title = '';
+            let author = '';
+            try {
+                const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const bookData = data[`ISBN:${isbn}`];
+                    if (bookData) {
+                        title = bookData.title || '';
+                        if (bookData.authors && bookData.authors.length > 0) {
+                            author = bookData.authors.map(a => a.name).join(', ');
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('Impossibile recuperare dati da Open Library:', e);
+            }
+
+            // Apri la modale di aggiunta precompilata
+            document.getElementById('bookTitle').value = title;
+            document.getElementById('bookAuthor').value = author;
+            document.getElementById('bookIsbn').value = isbn;
+            document.getElementById('bookStatus').value = 'Da leggere';
+            openModal(addModal);
+
+            if (title) {
+                showToast(`Trovato: "${title}"`);
+            } else {
+                showToast(`ISBN ${isbn} letto. Completa titolo e autore.`, 'alert-circle');
+            }
         }
 
         function simulateSuccessfulScan() {
@@ -955,7 +1088,7 @@
                 document.getElementById('bookGenre').value = sample.genre;
                 document.getElementById('bookStatus').value = 'Da leggere';
                 openModal(addModal);
-                showToast(`Codice scansionato: "${sample.title}"`);
+                showToast(`Trovato: "${sample.title}"`);
             }
         }
 
@@ -999,7 +1132,13 @@
                 render();
             });
 
-            // Selettore vista Tutti i Libri / Per Genere
+            // Ordinamento alfabetico
+            sortSelect.addEventListener('change', (e) => {
+                currentSort = e.target.value;
+                render();
+            });
+
+            // Selettore vista Tutti i Libri / Per Genere / Per Autore
             viewModeAllBtn.addEventListener('click', () => {
                 currentViewMode = 'all';
                 render();
@@ -1007,6 +1146,11 @@
 
             viewModeGenreBtn.addEventListener('click', () => {
                 currentViewMode = 'genre';
+                render();
+            });
+
+            viewModeAuthorBtn.addEventListener('click', () => {
+                currentViewMode = 'author';
                 render();
             });
 
