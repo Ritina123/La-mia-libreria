@@ -9,9 +9,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="La Mia Libreria">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231B2A21'/%3E%3Crect x='28' y='28' width='456' height='456' rx='76' fill='none' stroke='%23C29B59' stroke-width='14'/%3E%3Cpath d='M160 144c36 0 72 16 96 40 24-24 60-40 96-40v216c-36 0-72 14-96 36-24-22-60-36-96-36V144z' fill='none' stroke='%23E6CFA0' stroke-width='20' stroke-linejoin='round'/%3E%3Cline x1='256' y1='184' x2='256' y2='396' stroke='%23E6CFA0' stroke-width='18'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231B2A21'/%3E%3Crect x='28' y='28' width='456' height='456' rx='76' fill='none' stroke='%23C29B59' stroke-width='14'/%3E%3Cpath d='M160 144c36 0 72 16 96 40 24-24 60-40 96-40v216c-36 0-72 14-96 36-24-22-60-36-96-36V144z' fill='none' stroke='%23E6CFA0' stroke-width='20' stroke-linejoin='round'/%3E%3Cline x1='256' y1='184' x2='256' y2='396' stroke='%23E6CFA0' stroke-width='18'/%3E%3C/svg%3E">
-    <link rel="manifest" href='data:application/manifest+json,{"name":"La Mia Libreria","short_name":"Libreria","start_url":".","display":"standalone","background_color":"#F2E8D5","theme_color":"#1B2A21","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%2796%27 fill=%27%231B2A21%27/%3E%3Crect x=%2728%27 y=%2728%27 width=%27456%27 height=%27456%27 rx=%2776%27 fill=%27none%27 stroke=%27%23C29B59%27 stroke-width=%2714%27/%3E%3Cpath d=%27M160 144c36 0 72 16 96 40 24-24 60-40 96-40v216c-36 0-72 14-96 36-24-22-60-36-96-36V144z%27 fill=%27none%27 stroke=%27%23E6CFA0%27 stroke-width=%2720%27 stroke-linejoin=%27round%27/%3E%3Cline x1=%27256%27 y1=%27184%27 x2=%27256%27 y2=%27396%27 stroke=%27%23E6CFA0%27 stroke-width=%2718%27/%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}'>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="manifest" href="manifest.json">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Cinzel, EB Garamond (vintage serif) e Inter (sans-serif leggibile) -->
@@ -20,8 +20,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Html5-QRCode per la scansione reale dei codici a barre ISBN -->
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     
     <script>
         tailwind.config = {
@@ -169,13 +167,9 @@
 
                 <!-- Pulsanti Azione -->
                 <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-                    <button id="scanCoverAiBtn" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-forest hover:bg-forest-light text-parchment border border-brass/70 text-sm font-medium px-3.5 py-2.5 rounded-xl shadow-md transition-all active:scale-95">
-                        <i data-lucide="sparkles" class="w-4 h-4 text-brass-light"></i>
-                        <span>Copertina AI</span>
-                    </button>
-                    <button id="openScannerBtn" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-moss hover:bg-moss-dark text-parchment border border-brass/60 text-sm font-medium px-3.5 py-2.5 rounded-xl shadow-md transition-all active:scale-95">
-                        <i data-lucide="scan-barcode" class="w-4 h-4 text-brass-light"></i>
-                        <span>ISBN</span>
+                    <button id="scanCoverAiBtn" class="flex-1 sm:flex-none flex items-center justify-center gap-2.5 bg-moss hover:bg-moss-dark text-parchment border border-brass/70 text-sm font-medium px-4 py-2.5 rounded-xl shadow-md transition-all active:scale-95">
+                        <i data-lucide="scan" class="w-4 h-4 text-brass-light"></i>
+                        <span>Scansiona libro</span>
                     </button>
                     <button id="openAddModalBtn" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-mahogany hover:bg-mahogany-dark text-parchment border border-brass/60 text-sm font-medium px-3.5 py-2.5 rounded-xl shadow-md transition-all active:scale-95">
                         <i data-lucide="plus" class="w-4 h-4 text-brass-light"></i>
@@ -627,9 +621,6 @@
         let collapsedAuthors = new Set();
         let searchQuery = '';
         let bookToDeleteId = null;
-        let html5QrCode = null;
-        let isScanning = false;
-        let scanSampleIndex = 0;
 
         // Elementi DOM
         const booksGrid = document.getElementById('booksGrid');
@@ -648,7 +639,6 @@
         const aiLoadingOverlay = document.getElementById('aiLoadingOverlay');
 
         // Modali
-        const scannerModal = document.getElementById('scannerModal');
         const addModal = document.getElementById('addModal');
         const deleteModal = document.getElementById('deleteModal');
         const settingsModal = document.getElementById('settingsModal');
@@ -1128,211 +1118,6 @@
             document.body.classList.remove('overflow-hidden');
         }
 
-        async function startCamera() {
-            const readerEl = document.getElementById('reader');
-            const fallback = document.getElementById('cameraFallback');
-            const statusText = document.getElementById('cameraStatusText');
-            const overlay = document.getElementById('scannerOverlay');
-
-            if (typeof Html5Qrcode === 'undefined') {
-                readerEl.classList.add('hidden');
-                fallback.classList.remove('hidden');
-                overlay.classList.remove('hidden');
-                statusText.textContent = 'Libreria scanner non caricata. Usa la simulazione rapida o inserisci l\'ISBN manualmente.';
-                return;
-            }
-
-            try {
-                if (!html5QrCode) {
-                    html5QrCode = new Html5Qrcode("reader");
-                }
-                
-                readerEl.classList.remove('hidden');
-                fallback.classList.add('hidden');
-                overlay.classList.add('hidden');
-
-                await html5QrCode.start(
-                    { facingMode: "environment" },
-                    {
-                        fps: 10,
-                        qrbox: { width: 250, height: 120 },
-                        aspectRatio: 1.333334
-                    },
-                    async (decodedText) => {
-                        if (isScanning) return;
-                        isScanning = true;
-                        
-                        const cleanIsbn = decodedText.replace(/[^0-9X]/gi, '');
-                        await stopCamera();
-                        closeModal(scannerModal);
-                        
-                        showToast(`Codice letto: ${cleanIsbn}. Ricerca dati...`);
-                        await handleScannedIsbn(cleanIsbn);
-                        
-                        setTimeout(() => { isScanning = false; }, 1000);
-                    },
-                    () => {}
-                );
-            } catch (err) {
-                console.error('Errore avvio fotocamera:', err);
-                readerEl.classList.add('hidden');
-                fallback.classList.remove('hidden');
-                overlay.classList.remove('hidden');
-                statusText.textContent = 'Fotocamera non autorizzata o non presente. Usa la simulazione rapida qui sotto.';
-            }
-        }
-
-        async function stopCamera() {
-            if (html5QrCode && html5QrCode.isScanning) {
-                try {
-                    await html5QrCode.stop();
-                } catch (err) {
-                    console.warn('Errore arresto scanner:', err);
-                }
-            }
-            const readerEl = document.getElementById('reader');
-            const fallback = document.getElementById('cameraFallback');
-            const overlay = document.getElementById('scannerOverlay');
-            if (readerEl) readerEl.classList.add('hidden');
-            if (fallback) fallback.classList.remove('hidden');
-            if (overlay) overlay.classList.remove('hidden');
-        }
-
-        async function handleScannedIsbn(isbn) {
-            const cleanIsbn = String(isbn || '').replace(/[^0-9X]/gi, '').trim();
-
-            const existing = books.find(b => b.isbn && b.isbn.replace(/-/g, '') === cleanIsbn);
-            if (existing) {
-                searchInput.value = cleanIsbn;
-                searchQuery = cleanIsbn;
-                clearSearchBtn.classList.remove('hidden');
-                render();
-                showToast(`"${existing.title}" è già nella tua libreria!`, 'alert-circle');
-                return;
-            }
-
-            let title = '';
-            let author = '';
-            try {
-                const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${cleanIsbn}&format=json&jscmd=data`);
-                if (res.ok) {
-                    const data = await res.json();
-                    const bookData = data[`ISBN:${cleanIsbn}`];
-                    if (bookData) {
-                        title = bookData.title || '';
-                        if (bookData.authors && bookData.authors.length > 0) {
-                            author = bookData.authors.map(a => a.name).join(', ');
-                        } else if (bookData.by_statement) {
-                            author = bookData.by_statement.replace(/\.$/, '').trim();
-                        }
-                    }
-                }
-            } catch (e) {
-                console.warn('Impossibile recuperare dati da Open Library:', e);
-            }
-
-            const googleQueries = [`isbn:${cleanIsbn}`, cleanIsbn];
-            for (const q of googleQueries) {
-                if (title && author) break;
-                try {
-                    const gRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}`);
-                    if (gRes.ok) {
-                        const gData = await gRes.json();
-                        if (gData.items && gData.items.length > 0) {
-                            for (const item of gData.items) {
-                                const info = item.volumeInfo || {};
-                                if (!title && info.title) {
-                                    title = info.title;
-                                }
-                                if (!author && Array.isArray(info.authors) && info.authors.length > 0) {
-                                    author = info.authors.join(', ');
-                                }
-                                if (title && author) break;
-                            }
-                        }
-                    }
-                } catch (e) {
-                    console.warn('Impossibile recuperare dati da Google Books:', e);
-                }
-            }
-
-            if (title && !author) {
-                try {
-                    const tRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(`intitle:${title}`)}`);
-                    if (tRes.ok) {
-                        const tData = await tRes.json();
-                        if (tData.items && tData.items.length > 0) {
-                            for (const item of tData.items) {
-                                const info = item.volumeInfo || {};
-                                if (Array.isArray(info.authors) && info.authors.length > 0) {
-                                    author = info.authors.join(', ');
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                } catch (e) {
-                    console.warn('Impossibile recuperare autore per titolo da Google Books:', e);
-                }
-            }
-
-            if (title && !author) {
-                try {
-                    const olSearchRes = await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(title)}&limit=5`);
-                    if (olSearchRes.ok) {
-                        const olSearchData = await olSearchRes.json();
-                        if (olSearchData.docs && olSearchData.docs.length > 0) {
-                            for (const doc of olSearchData.docs) {
-                                if (Array.isArray(doc.author_name) && doc.author_name.length > 0) {
-                                    author = doc.author_name.join(', ');
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                } catch (e) {
-                    console.warn('Impossibile recuperare autore per titolo da Open Library:', e);
-                }
-            }
-
-            document.getElementById('bookTitle').value = title;
-            document.getElementById('bookAuthor').value = author;
-            document.getElementById('bookIsbn').value = cleanIsbn;
-            document.getElementById('bookStatus').value = 'Da leggere';
-            openModal(addModal);
-
-            if (title) {
-                showToast(`Trovato: "${title}"`);
-            } else {
-                showToast(`ISBN ${cleanIsbn} letto. Completa titolo e autore.`, 'alert-circle');
-            }
-        }
-
-        function simulateSuccessfulScan() {
-            const sample = SCANNABLE_SAMPLES[scanSampleIndex % SCANNABLE_SAMPLES.length];
-            scanSampleIndex++;
-
-            stopCamera();
-            closeModal(scannerModal);
-
-            const exists = books.some(b => b.isbn === sample.isbn);
-            if (exists) {
-                searchInput.value = sample.isbn;
-                searchQuery = sample.isbn;
-                clearSearchBtn.classList.remove('hidden');
-                render();
-                showToast(`"${sample.title}" è già nella tua libreria!`, 'alert-circle');
-            } else {
-                document.getElementById('bookTitle').value = sample.title;
-                document.getElementById('bookAuthor').value = sample.author;
-                document.getElementById('bookIsbn').value = sample.isbn;
-                document.getElementById('bookGenre').value = sample.genre;
-                document.getElementById('bookStatus').value = 'Da leggere';
-                openModal(addModal);
-                showToast(`Trovato: "${sample.title}"`);
-            }
-        }
-
         // --- Event Listeners ---
         function bindEvents() {
             // Copertina AI
@@ -1432,37 +1217,6 @@
                 render();
             });
 
-            // Scanner Modale
-            document.getElementById('openScannerBtn').addEventListener('click', () => {
-                document.getElementById('isbnResultMsg').classList.add('hidden');
-                document.getElementById('manualIsbnInput').value = '';
-                openModal(scannerModal);
-                startCamera();
-            });
-
-            document.getElementById('closeScannerBtn').addEventListener('click', () => {
-                stopCamera();
-                closeModal(scannerModal);
-            });
-
-            document.getElementById('simulateScanBtn').addEventListener('click', simulateSuccessfulScan);
-
-            document.getElementById('checkIsbnBtn').addEventListener('click', () => {
-                const rawIsbn = document.getElementById('manualIsbnInput').value.trim();
-                const msg = document.getElementById('isbnResultMsg');
-                if (!rawIsbn) return;
-
-                const found = books.find(b => b.isbn && b.isbn.replace(/-/g, '') === rawIsbn.replace(/-/g, ''));
-                msg.classList.remove('hidden');
-                if (found) {
-                    msg.className = 'text-xs px-3 py-2 rounded-lg bg-moss-light text-forest-deep border border-moss/40';
-                    msg.textContent = `Già presente! "${found.title}" di ${found.author} (${found.status}).`;
-                } else {
-                    msg.className = 'text-xs px-3 py-2 rounded-lg bg-mahogany-light text-mahogany-dark border border-mahogany/30';
-                    msg.textContent = `ISBN non trovato in libreria. Puoi registrarlo manualmente.`;
-                }
-            });
-
             // Aggiungi Modale
             document.getElementById('openAddModalBtn').addEventListener('click', () => {
                 addBookForm.reset();
@@ -1516,10 +1270,9 @@
             document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
 
             // Chiudi modali cliccando sullo sfondo
-            [scannerModal, addModal, deleteModal, settingsModal].forEach(modal => {
+            [addModal, deleteModal, settingsModal].forEach(modal => {
                 modal.addEventListener('click', (e) => {
                     if (e.target === modal) {
-                        if (modal === scannerModal) stopCamera();
                         closeModal(modal);
                     }
                 });
@@ -1558,6 +1311,13 @@
 
         // Avvio
         document.addEventListener('DOMContentLoaded', init);
+
+        // Registrazione Service Worker per installazione app (PWA)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            });
+        }
     </script>
 </body>
 </html>
